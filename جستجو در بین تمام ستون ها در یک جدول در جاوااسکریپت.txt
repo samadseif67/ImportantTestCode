@@ -1,0 +1,24 @@
+ function FuncSearchCustome(tableId) {
+     const table = document.getElementById(tableId);
+     const countTh = table.querySelectorAll("th").length;       
+     const filters = document.querySelectorAll(".input-filter-customize");
+     filters.forEach((input, colIndex) => {
+         input.addEventListener('input', () => {
+             const filterValue = input.value.toLowerCase();
+             const rows = table.tBodies[0].rows;
+             var isExist = 0;
+             for (let i = 0; i < rows.length; i++) {
+                 isExist = 0;
+                 for (var j = 0; j < countTh; j++) {
+                     const cell = rows[i].cells[j];
+                     const text = cell.textContent.toLowerCase();                        
+                     if (text.includes(filterValue))
+                     {
+                         isExist = 1;
+                     }                        
+                 }
+                 rows[i].style.display = (isExist==1)? '' : 'none';
+             }
+         });
+     });
+ }
