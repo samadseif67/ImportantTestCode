@@ -1,0 +1,179 @@
+docker image ls  //لیستی از ایمیج ها
+docker image rm Adesc1425  //برای حذف کردن ایمیج کافیست دستور زیر را وارد کنیم و در انتها شناسه ایمیج را بزنیم
+
+
+docker ps        //نمایش تمام کانتینرهای فعال
+docker ps -a     //نمایش تمام کانتینرها 
+
+docker pull nginx:1.27.5  //برای گرفتن ورژن خاصی از ایمج کافی ست از دونقطه و بعدش شماره ورژن استفاده کنیم
+docker container stop  Adesc1425  //برای متوقف کردن کانتینتر کافیست دستور زیر را  کنیم و در انتها شناسه کانتینر را بزنیم
+docker container start  Adesc1425  //برای استارت کردن کانتینتر کافیست دستور زیر را  کنیم و در انتها شناسه کانتینر را بزنیم
+docker container restart Adesc1425  //برای ریستارت کردن کانتینتر کافیست دستور زیر را  کنیم و در انتها شناسه کانتینر را بزنیم
+docker rm Adesc1425   //برای حذف کانتینر
+docker rm Adesc1425  BAdesc1423   //برای حذف دو تا کانتینر یا بیشتر
+docker rm -f Adesc1425   //برای حذف کانتینر به اجبار هم که شده حذف شود
+docker exec -it Adesc1425  /bin/bash    //برای ورود به داخل خود کانتینر   
+
+docker volume ls //نمایش تمام ولیوم ها
+docker volume create myAdd1  //ایجاد یک ولیوم
+
+docker volume \ //برای رفتن به خط بعد و ادامه آن از بک اسلش استفاده میکنم
+create myAdd1
+
+
+docker volume inspect my_volume   //برای بررسی ولیوم
+docker container inspect my_Container   //برای بررسی کانتینر
+
+
+docker volume create --driver local --opt type=none --opt device=F:\docker_volumes\my_volume --opt o=bind my_volume  //ایجاد یک ولیوم
+
+
+docker run -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=Password" -p 1433:1433 --name RBC  -d mcr.microsoft.com/mssql/server:2017-latest   //نصب اس کیو ال
+docker run -e 'ACCEPT_EULA=Y' -e 'MSSQL_SA_PASSWORD=12345678' -p 1433:1433 -v <host directory>/data:/var/opt/mssql/data -v <host directory>/log:/var/opt/mssql/log -v <host directory>/secrets:/var/opt/mssql/secrets -d mcr.microsoft.com/mssql/server:2017-latest  //نصب اس کیو ال
+
+
+//**********************************************************************************************************************
+ docker volume create --driver local --opt type=none --opt device=F:\docker_volumes\my_volume --opt o=bind my_volume    
+docker run  -v my_volume:/var/opt/mssql/data -v my_volume:/var/opt/mssql/log -v my_volume:/var/opt/mssql/secrets  -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=Aa@123456!" -p 1433:1433 --name RBC  -d b2761593c693 //نصب اس کیو ال و در انتهای آن شناسه ایمیج اس کیو ال
+برای ورود به اس کیو ال
+localhost,1433
+sa
+Aa@123456!
+
+
+127.0.0.1\{container_name},1433   //برای نام سرور اس کیو ال
+127.0.0.1\a155c2b59132,1433   //مثال
+sa
+Aa@123456!
+
+
+
+
+//***********************************************************************************************************
+docker network connect <network-name> <container-id>      برای اتصال دادن یک شبکه به کانتینر
+docker network disconnect <network-name> <container-id>    قطع اتصال کانتینر از شبکه
+docker network rm <network-name>    حذف شبکه
+//************************************************************************************************************
+//برای اتصال یک ولیوم به کانتینر موجود
+
+ابتدا باید یک ایمیج از کانتینر بگیریم و سپس به یک کانتینر ایجاد کنیم از ایمیج ساخته شده کانتینر
+
+
+
+
+//**************************************************************************************************************
+برای اینکه بتوانیم یک صفحه اچتیمیل ساده را روی داکر نمایش بدهیم 
+
+دو تا پوشه داخل یک درایو ایجاد میکتیم 
+Html
+nginx
+
+فایل های اچتیمیل را درون مسیر پوشه زیر ایجاد میکینم
+Html
+
+یک فایل با نام زیر ایجاد میکنیم با محتویات زیر
+در مسیر 
+nginx
+
+nginx.conf  //نام فایل
+
+//محتویات فایل
+server {
+    listen 80;
+    server_name localhost;
+
+    location / {
+        root /usr/share/nginx/html;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+
+docker run -d `
+  --name my-nginx `
+  -p 8020:80 `
+  -v C:\Users\HP\Desktop\Awe\nginx\nginx.conf:/etc/nginx/conf.d/default.conf `
+  -v C:\Users\HP\Desktop\Awe\html:/usr/share/nginx/html `
+   nginx           برای بارگذاری صفحات ساده اچتمل روی انجینیکس
+
+
+
+//****************************************************************************************************************
+//برای نمایش با آدرس خاص در مرورگر
+docker network create --subnet=192.168.148.0/24 my-custom-network
+docker run -d  --name my-container  --network my-custom-network  --ip 192.168.148.198  -p 8021:80  -v C:\Users\HP\Desktop\Awe\html:/usr/share/nginx/html  -v C:\Users\HP\Desktop\Awe\nginx\nginx.conf:/etc/nginx/conf.d/default.conf    your-image-name 
+docker run -d  --name my-containerhtml  --network my-custom-network  --ip 192.168.148.198  -p 8022:80  -v C:\Users\HP\Desktop\Awe\html:/usr/share/nginx/html  -v C:\Users\HP\Desktop\Awe\nginx\nginx.conf:/etc/nginx/conf.d/default.conf    4e1b6bae1e48
+           برای بارگذاری صفحات ساده اچتمل روی انجینیکس
+
+
+version: '3'
+
+services:
+  web:
+    image: your-image-name
+    networks:
+      my-network:
+        ipv4_address: 192.168.148.198
+    ports:
+      - "8021:8021"
+
+networks:
+  my-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.148.0/24
+
+
+docker-compose up -d
+//**************************************************************************************************************
+ساختار داکرفایل
+
+select os/.net image
+copy appfile
+install dependenci
+configure enviroment
+run app
+
+
+From
+WorkDir /app
+Copy published/ ./
+Entrypoint["dotnet","AppShop.dll"]
+
+
+
+
+
+//**************************************************************************************************************
+برای پاپلیش گرفتن در خط فرمان 
+و در انتها نام پوشه ای که قرار هست پاپلیش در آن قرار بگیرد
+dotnet publish .\HelloDocker.csproj -c Release -o published1404  /p:UseAppHost=false
+
+//************************************************************************************************
+برای پاپلیش گرفتن برای سیستم عامل لینوکس
+  همچنین گرفتن ایمیج پروژه روی داکر
+همچنین گرفتن ایمیج پروژه روی داکر هاب
+dotnet publish --os linux --arch x64 /t:PublishContainer
+dotnet publish --os linux --arch x64 /t:PublishContainer -p ContainerImageTag=1.2
+dotnet publish --os linux --arch x64 /t:PublishContainer -p ContainerImageTag=1.2  -p ContainerRegistery=docker.io    
+
+
+//**************************************************************************************************************
+نحوه ساخت ایمیج از روی داکر فایل
+نقطه انتها به مسیر فایل داکر اشاره میکند
+
+docker build -t  AppShop .
+
+//***************************************************************************************************************
+<ContainerBaseImage><ContainerBaseImage>
+//**************************************************************************************************************
+نحوه کانتینر ساختن پروژه Asp core
+
+ docker run -d  --name AppCore1404 -p 8040:80 -v my_volumeCore:/app -v my_volumeCore:/src   eb08bf1c540c
+
+
+
+
+//*************************************************************************************************************
